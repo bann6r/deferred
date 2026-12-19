@@ -21,15 +21,15 @@ This is **deferred PBR**, not a choice between two mutually exclusive things: PB
 
 On Arch Linux, install the Vulkan loader and tools:
 
-\`\`\`bash
+```bash
 sudo pacman -S vulkan-icd-loader vulkan-tools
-\`\`\`
+```
 
 The project uses wgpu-py/wgpu-native as its Python-facing GPU API and selects the Vulkan backend by default. You can override that by setting WGPU_BACKEND_TYPE before launch.
 
 ## Install and run
 
-\`\`\`bash
+```bash
 git clone https://github.com/bann6r/deferred.git
 cd deferred
 
@@ -38,19 +38,19 @@ source .venv/bin/activate
 python -m pip install -e ".[dev]"
 
 python -m deferred_lab
-\`\`\`
+```
 
 Run the tests:
 
-\`\`\`bash
+```bash
 pytest
-\`\`\`
+```
 
 ## Add your textures
 
 Open src/deferred_lab/app.py and fill in the five assignments near the top. Each value should be a path to an image file; leave it as None to use that channel's neutral fallback value.
 
-\`\`\`python
+```python
 # insert textures here
 ALBEDO = None
 
@@ -65,7 +65,7 @@ METALLIC = None
 
 # insert textures here
 AO = None
-\`\`\`
+```
 
 The image loader converts supplied files to RGBA. Albedo is interpreted as sRGB; normal, roughness, metallic, and AO are interpreted as linear data. Normal maps are applied using a derivative-based tangent frame, so the cube's face UVs are already present.
 
