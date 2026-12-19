@@ -9,6 +9,7 @@ description = "A standalone deferred PBR rendering experiment"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "glfw>=2.7",
     "numpy>=1.26",
     "Pillow>=10.0",
     "rendercanvas>=2.0",
