@@ -26,20 +26,19 @@ GBUFFER_SIZE = (1280, 720)
 UNIFORM_SIZE = 208  # 3 x mat4 + 1 x vec4, all 16-byte aligned.
 CAMERA_POSITION = (3.8, 3.0, 5.2)
 
-# insert textures here
-ALBEDO = None
+# Material maps live in the repository-level textures/ directory.
+TEXTURE_DIR = Path(__file__).resolve().parents[2] / "textures"
+ARM_MAP = TEXTURE_DIR / "rock_wall_11_arm_8k.jpg"
 
-# insert textures here
-NORMAL = None
+ALBEDO = TEXTURE_DIR / "rock_wall_11_diff_8k.jpg"
+NORMAL = TEXTURE_DIR / "rock_wall_11_nor_gl_8k.jpg"
+# The ARM map packs AO in R, roughness in G, and metallic in B.
+ROUGHNESS = (ARM_MAP, "g")
+METALLIC = (ARM_MAP, "b")
+AO = (ARM_MAP, "r")
 
-# insert textures here
-ROUGHNESS = None
-
-# insert textures here
-METALLIC = None
-
-# insert textures here
-AO = None
+# The source images are 8K; keep GPU memory use reasonable on mid-range GPUs.
+MAX_TEXTURE_DIMENSION = 2048
 
 
 class DeferredCubeDemo:
@@ -245,17 +244,41 @@ class DeferredCubeDemo:
 
     def _load_texture_pixels(
         self,
-        source: str | Path | None,
+        source: str | Path | tuple[str | Path, str] | None,
         fallback: tuple[int, int, int, int],
     ) -> tuple[int, int, bytes]:
         if source is None:
             return 1, 1, bytes(fallback)
 
-        path = Path(source).expanduser()
+        channel = None
+        texture_path: str | Path
+        if isinstance(source, tuple):
+            texture_path, channel = source
+        else:
+            texture_path = source
+
+        path = Path(texture_path).expanduser()
         if not path.is_file():
             raise FileNotFoundError(f"Texture file does not exist: {path}")
         with Image.open(path) as image:
             rgba = image.convert("RGBA")
+            rgba.thumbnail(
+                (MAX_TEXTURE_DIMENSION, MAX_TEXTURE_DIMENSION),
+                Image.Resampling.LANCZOS,
+            )
+            if channel is not None:
+                channel_name = channel.upper()
+                if channel_name not in ("R", "G", "B", "A"):
+                    raise ValueError(
+                        f"Unsupported texture channel {channel!r} for {path}; "
+                        "use R, G, B, or A."
+                    )
+                grayscale = rgba.getchannel(channel_name)
+                alpha = Image.new("L", rgba.size, 255)
+                rgba = Image.merge(
+                    "RGBA", (grayscale, grayscale, grayscale, alpha)
+                )
+
             width, height = rgba.size
             if width <= 0 or height <= 0:
                 raise ValueError(f"Texture has invalid dimensions: {path}")
