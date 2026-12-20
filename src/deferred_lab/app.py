@@ -287,7 +287,7 @@ class DeferredCubeDemo:
     def _create_material_texture(
         self,
         name: str,
-        source: str | Path | None,
+        source: str | Path | tuple[str | Path, str] | None,
         fallback: tuple[int, int, int, int],
         *,
         srgb: bool = False,
