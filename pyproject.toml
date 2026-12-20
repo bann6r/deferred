@@ -20,6 +20,7 @@ dependencies = [
 dev = ["pytest>=8.0", "ruff>=0.6"]
 
 [project.scripts]
+deferred = "deferred_lab.__main__:main"
 deferred-cube = "deferred_lab.__main__:main"
 
 [tool.setuptools.packages.find]
